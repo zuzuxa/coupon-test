@@ -1,0 +1,82 @@
+name: api-test
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: coupon
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=5s
+          --health-timeout=3s
+          --health-retries=20
+      redis:
+        image: redis:7.2
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd="redis-cli ping"
+          --health-interval=3s
+          --health-retries=20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install deps
+        run: pip install -r requirements.txt
+
+      - name: Init schema
+        run: mysql -h127.0.0.1 -uroot -proot < sql/schema.sql
+
+      - name: Seed data
+        run: python -m app.seed
+
+      - name: Start app
+        run: |
+          uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 2 &
+          for i in $(seq 1 30); do
+            curl -sf http://127.0.0.1:8000/docs >/dev/null && break
+            sleep 1
+          done
+          curl -sf http://127.0.0.1:8000/api/coupon/templates/1/stock
+
+      - name: Pytest
+        run: pytest -q -n 4 --alluredir=reports/allure-raw
+
+      - name: Build Allure report
+        if: always()
+        run: |
+          npm i -g allure-commandline@2.30.0
+          allure generate reports/allure-raw -o public --clean
+
+      - name: Upload raw results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-raw
+          path: reports/allure-raw
+
+      - name: Deploy to GitHub Pages
+        if: always() && github.ref == 'refs/heads/master'
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./public
+          publish_branch: gh-pages
