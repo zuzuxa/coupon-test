@@ -1,0 +1,2 @@
+POST http://127.0.0.1:8000/api/order
+{"amount": 5000, "coupon_id": 17, "idempotency_key": null}

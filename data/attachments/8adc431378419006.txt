@@ -1,0 +1,2 @@
+HTTP 200
+{"code":0,"msg":"ok","data":{"order_id":4,"status":"CREATED","amount":4999,"discount":0,"pay_amount":4999,"coupon_id":null},"trace_id":"100817934528"}

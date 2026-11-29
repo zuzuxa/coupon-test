@@ -1,0 +1,2 @@
+GET http://127.0.0.1:8000/api/coupon/mine?status=UNUSED&page=1&size=10
+null

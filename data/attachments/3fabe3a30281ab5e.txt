@@ -1,0 +1,2 @@
+HTTP 200
+{"code":0,"msg":"ok","data":{"order_id":19,"status":"REFUNDED","amount":5001,"discount":1000,"pay_amount":4001,"coupon_id":16},"trace_id":"100818141214"}

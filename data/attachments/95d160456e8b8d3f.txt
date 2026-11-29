@@ -1,0 +1,2 @@
+HTTP 200
+{"code":0,"msg":"ok","data":{"coupon_id":2,"stock":0},"trace_id":"100817839975"}

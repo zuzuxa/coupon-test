@@ -1,0 +1,2 @@
+HTTP 409
+{"code":42001,"msg":"订单状态 REFUNDED 不允许核销","data":{},"trace_id":"100818172116"}
